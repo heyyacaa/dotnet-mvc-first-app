@@ -1,0 +1,370 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* =================== Layout =================== */
+    .dashboard-row {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 20px;
+    }
+
+    .card {
+        border-radius: 12px;
+    }
+
+    /* =================== To Do List =================== */
+    .card-header.todo-header {
+        background: linear-gradient(to right, #ff7db0, #ff4d88);
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .todo-list li {
+        background: #fff;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: box-shadow 0.2s;
+    }
+
+        .todo-list li:hover {
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+    .completed .text {
+        text-decoration: line-through;
+        color: #f5347f !important;
+    }
+
+    .completed .badge {
+        background: #28a745 !important;
+    }
+
+    .badge-time {
+        background-color: #6c757d !important;
+        color: #fff !important;
+    }
+
+    /* =================== Calendar =================== */
+    .card-header.calendar-header {
+        background: linear-gradient(to right, #efbbf0, #d98bd8);
+        color: white;
+        position: relative;
+        text-align: center;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .calendar-nav {
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 0 10px;
+        color: white;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+        .calendar-nav.prev {
+            left: 10px;
+        }
+
+        .calendar-nav.next {
+            right: 10px;
+        }
+
+    .calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        padding: 10px 0;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+        color: #444;
+    }
+
+    .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        padding: 10px;
+        min-height: 320px;
+    }
+
+    .calendar-day {
+        padding: 15px 10px;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .calendar-day:hover {
+            background: rgba(0,0,0,0.05);
+            transform: scale(1.05);
+        }
+
+        .calendar-day.today {
+            background: rgba(255,125,176,0.2);
+            font-weight: bold;
+            border: 2px solid #ff7db0;
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.4;
+        }
+
+        .calendar-day.has-event::after {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 6px;
+            background: #ff7db0;
+            border-radius: 50%;
+            margin: 5px auto 0;
+        }
+
+    /* =================== Komunitas Jogging =================== */
+    .users-list li {
+        width: 25%;
+        float: left;
+        text-align: center;
+        padding: 10px;
+    }
+
+        .users-list li img {
+            width: 100%;
+            border-radius: 50%;
+        }
+
+    .users-list-name {
+        display: block;
+        margin-top: 5px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .users-list-date {
+        font-size: 0.85rem;
+        color: #777;
+    }
+
+    /* =================== Responsive =================== */
+    
+</style>
+
+<section class="content">
+    <div class="container-fluid">
+        <!-- Row 1: To Do List + Calendar -->
+        <div class="dashboard-row">
+            <!-- TO DO List -->
+            <div class="card shadow-sm">
+                <div class="card-header todo-header">
+                    <h3 class="card-title"><i class="ion ion-clipboard mr-1"></i> To Do List</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="todo-list" id="todoList">
+                        <li data-created="@DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()">
+                            <div>
+                                <input type="checkbox" id="todoCheck1" name="todoItem">
+                                <label for="todoCheck1" class="text ml-2">Design a nice theme</label>
+                            </div>
+                            <small class="badge badge-time"><i class="far fa-clock"></i> <span class="time-label">0 mins</span></small>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer clearfix">
+                    <div class="input-group">
+                        <input type="text" id="newTask" class="form-control" placeholder="Add new task...">
+                        <div class="input-group-append">
+                            <button type="button" id="addTaskBtn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="card shadow-sm">
+                <div class="card-header calendar-header border-0">
+                    <div class="calendar-nav prev" onclick="prevMonth()"><i class="fas fa-chevron-left"></i></div>
+                    <h5 class="calendar-title mb-0" id="calendarTitle">September 2025</h5>
+                    <div class="calendar-nav next" onclick="nextMonth()"><i class="fas fa-chevron-right"></i></div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="calendar-weekdays">
+                        <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                    </div>
+                    <div class="calendar-days" id="calendarDays"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Jogging Chart + Komunitas Jogging -->
+        <div class="dashboard-row mt-4">
+            <!-- Jogging Chart -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-chart-pie mr-1"></i> Jogging per Minggu</h3>
+                    <div class="card-tools">
+                        <ul class="nav nav-pills ml-auto">
+                            <li class="nav-item"><a class="nav-link active" href="#area-chart" data-toggle="tab">Area</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#donut-chart" data-toggle="tab">Donut</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content p-0">
+                        <div class="chart tab-pane active" id="area-chart" style="position: relative; height: 300px;">
+                            <canvas id="areaChart" height="300"></canvas>
+                        </div>
+                        <div class="chart tab-pane" id="donut-chart" style="position: relative; height: 300px;">
+                            <canvas id="donutChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Komunitas Jogging -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-users"></i> Komunitas Jogging</h3>
+                    <span class="badge badge-danger float-right">8 New</span>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="users-list clearfix">
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Alexander+Pierce&background=1a2332&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Alexander Pierce</a>
+                            <span class="users-list-date">Today</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Norman&background=cc5500&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Norman</a>
+                            <span class="users-list-date">Yesterday</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Jane&background=3d5a80&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Jane</a>
+                            <span class="users-list-date">12 Jan</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=John&background=e76f00&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">John</a>
+                            <span class="users-list-date">12 Jan</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Sarah&background=a84400&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Sarah</a>
+                            <span class="users-list-date">14 Jan</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Nora&background=4a5c6d&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Nora</a>
+                            <span class="users-list-date">15 Jan</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Nadia&background=1a2332&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Nadia</a>
+                            <span class="users-list-date">15 Jan</span>
+                        </li>
+                        <li>
+                            <img src="https://ui-avatars.com/api/?name=Mark&background=cc5500&color=ffffff&size=128" alt="User">
+                            <a class="users-list-name" href="#">Mark</a>
+                            <span class="users-list-date">16 Jan</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="#">View All Members</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // =================== Area Chart ===================
+        const areaCtx = document.getElementById('areaChart').getContext('2d');
+        const areaChart = new Chart(areaCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Km Jogged',
+                    data: [12, 19, 3, 5],
+                    backgroundColor: 'rgba(255,125,176,0.2)',
+                    borderColor: '#ff7db0',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // =================== Donut Chart ===================
+        const donutCtx = document.getElementById('donutChart').getContext('2d');
+        const donutChart = new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    data: [12, 19, 3, 5, 2, 3, 7],
+                    backgroundColor: ['#ff7db0','#d98bd8','#efbbf0','#a84400','#3d5a80','#2d3e50','#e76f00']
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // =================== Calendar ===================
+        const calendarDays = document.getElementById('calendarDays');
+        const calendarTitle = document.getElementById('calendarTitle');
+        let currentDate = new Date();
+
+        function renderCalendar() {
+            calendarDays.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+            const prevLastDate = new Date(year, month, 0).getDate();
+
+            calendarTitle.innerText = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            for (let i = firstDay; i > 0; i--) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day other-month';
+                dayEl.innerText = prevLastDate - i + 1;
+                calendarDays.appendChild(dayEl);
+            }
+
+            for (let i = 1; i <= lastDate; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                if (i === new Date().getDate() && month === new Date().getMonth()) dayEl.classList.add('today');
+                dayEl.innerText = i;
+                calendarDays.appendChild(dayEl);
+            }
+
+            const nextDays = 42 - calendarDays.childElementCount;
+            for (let i = 1; i <= nextDays; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day other-month';
+                dayEl.innerText = i;
+                calendarDays.appendChild(dayEl);
+            }
+        }
+
+        function prevMonth() { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); }
+        function nextMonth() { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); }
+        renderCalendar();
+    </script>
+}

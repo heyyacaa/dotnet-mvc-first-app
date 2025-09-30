@@ -1,0 +1,119 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = null; // login biasanya tidak pakai layout utama
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - acaLTE</title>
+    <link rel="stylesheet" href="~/plugins/fontawesome-free/css/all.min.css" />
+    <link rel="stylesheet" href="~/dist/css/adminlte.min.css" />
+    <style>
+        /* Background putih */
+        body.login-page {
+            background-color: #ffffff;
+        }
+
+        /* Card */
+        .login-box .card {
+            border-radius: 15px;
+            border: none;
+            background-color: #ffeef7; /* soft pastel pink */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Login logo */
+        .login-logo a {
+            color: #ff7db0; /* pastel pink */
+            font-weight: 700;
+            font-size: 2rem;
+        }
+
+        /* Inputs */
+        .login-card-body input.form-control {
+            border-radius: 12px;
+            border: 1px solid #ffb6c1; /* pastel border */
+            background-color: #fff0f5; /* very light pastel pink */
+        }
+
+            .login-card-body input.form-control:focus {
+                border-color: #ff7db0;
+                box-shadow: 0 0 5px rgba(255,125,176,0.3);
+            }
+
+        /* Input group icon */
+        .login-card-body .input-group-text {
+            background-color: #ffccd9; /* pastel pink */
+            border-radius: 12px;
+            border: none;
+            color: #fff;
+        }
+
+        /* Sign In button */
+        .login-card-body .btn-primary {
+            background-color: #a8d5ba; /* pastel green */
+            border-color: #a8d5ba;
+            border-radius: 12px;
+        }
+
+            .login-card-body .btn-primary:hover {
+                background-color: #7fc29b;
+                border-color: #7fc29b;
+            }
+
+        /* Error text */
+        .text-danger {
+            color: #ff6b81 !important; /* pastel red */
+        }
+
+        /* Card body text */
+        .login-card-body p.login-box-msg {
+            color: #444;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="hold-transition login-page">
+    <div class="login-box">
+        <div class="login-logo">
+            <a href="#"><b>aca</b>LTE</a>
+        </div>
+        <div class="card">
+            <div class="card-body login-card-body">
+                <p class="login-box-msg">Sign in to start your session</p>
+
+                <form asp-action="Login" method="post">
+                    <div class="input-group mb-3">
+                        <input type="text" name="username" class="form-control" placeholder="Username">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group mb-3">
+                        <input type="password" name="password" class="form-control" placeholder="Password">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-lock"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-danger">@ViewBag.Error</span>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/plugins/jquery/jquery.min.js"></script>
+    <script src="~/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/dist/js/adminlte.min.js"></script>
+</body>
+</html>
